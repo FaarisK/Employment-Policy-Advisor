@@ -214,7 +214,7 @@ directly. HTTP tests in `tests/test_policy_routes.py` use Flask's test client,
 the real repository, and a synthetic trusted authentication callback.
 They do not test real login/token validation or React screens.
 
-The suite runs 82 checks:
+The suite runs 84 checks:
 
 - 23 repository checks using an isolated SQLite database.
 - 2 configuration/offline PostgreSQL migration checks.
@@ -222,6 +222,8 @@ The suite runs 82 checks:
   PostgreSQL-specific checks.
 - 15 policy HTTP checks using SQLite.
 - The same 15 policy HTTP checks against live PostgreSQL.
+- 1 visible, assertion-backed policy workflow using SQLite, plus the same
+  workflow against live PostgreSQL.
 
 | Area | Verified behavior |
 |---|---|
@@ -253,14 +255,45 @@ Run the suite from the project root with your virtual environment active:
 python -m unittest discover -s tests -v
 ```
 
-Without `TEST_DATABASE_URL`, the expected result is `OK (skipped=42)`:
-40 checks pass, and the 42 live PostgreSQL checks are skipped.
+Without `TEST_DATABASE_URL`, the expected result is `OK (skipped=43)`:
+41 checks pass, and the 43 live PostgreSQL checks are skipped.
 With a working `TEST_DATABASE_URL`, the expected result is `OK`:
-all 82 checks pass without skips. Configuration instructions are below.
+all 84 checks pass without skips. Configuration instructions are below.
 
 These tests do not verify real login/token validation, AI answers,
 physical file uploads, backup/restore operations, or the React UI.
 Those require the owning teammates' implementations and integration tests.
+
+### Visible policy workflow demo
+
+`tests/test_policy_workflow_demo.py` prints the actual JSON responses and
+independent database reads instead of displaying only `ok`.
+It still asserts expected results, so unexpected behavior fails the test.
+
+```sh
+source .venv/bin/activate
+python -m unittest discover -s tests -p 'test_policy_workflow_demo.py' -v
+```
+
+The output shows authorized draft creation (201), the saved creator/content,
+draft hiding (404), publication, approved retrieval and listings (200),
+employee creation denial (403), pending edits, preserved approved content,
+a second publication, matching citations, historical versions, and archive.
+Each step prints its HTTP status and response, or explicitly labels a
+repository operation. Approval is a direct repository call because Maham owns
+the approval endpoint; this is not a demonstration of a real login or that
+endpoint.
+
+Without `TEST_DATABASE_URL`, the SQLite workflow runs and the PostgreSQL
+workflow is skipped. With a disposable PostgreSQL test database configured,
+both run. The heading identifies the actual database backend. All data and
+authentication are synthetic, and the existing test fixtures clean up the
+isolated database/schema.
+
+To share this demo through GitHub, upload
+`tests/test_policy_workflow_demo.py` into the existing `tests/` folder and
+update this handoff. It reuses the already-delivered test fixtures; no
+application code or additional dependencies are required.
 
 ## Flask policy routes
 
