@@ -6,7 +6,8 @@ from flask_jwt_extended import (
     get_jwt_identity,
 )
 
-from user_model import db, User
+from app.db.database import SessionLocal
+from app.db.models import User
 
 
 def error_response(code, message, status):
@@ -16,6 +17,18 @@ def error_response(code, message, status):
             "message": message
         }
     }), status
+
+
+def load_user(user_id):
+    with SessionLocal() as session:
+        user = session.get(User, user_id)
+
+        if user is None:
+            return None
+
+        session.expunge(user)
+
+        return user
 
 
 def current_user():
@@ -28,7 +41,7 @@ def current_user():
     except (TypeError, ValueError):
         return None
 
-    user = db.session.get(User, user_id)
+    user = load_user(user_id)
 
     if user is None or not user.is_active:
         return None
@@ -37,9 +50,7 @@ def current_user():
 
 
 def require_roles(*allowed_roles):
-
     def decorator(func):
-
         @wraps(func)
         def wrapper(*args, **kwargs):
 

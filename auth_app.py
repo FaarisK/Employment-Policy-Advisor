@@ -4,19 +4,14 @@ from datetime import timedelta
 from flask import Flask, jsonify
 from flask_jwt_extended import JWTManager
 
-from user_model import db, RevokedToken
 from auth_routes import auth_bp
+from auth_service import is_token_revoked
 
 
 def create_app(test_config=None):
     app = Flask(__name__)
 
     app.config.update(
-        SQLALCHEMY_DATABASE_URI=os.environ.get(
-            "DATABASE_URL",
-            "sqlite:///employment_policy.db"
-        ),
-        SQLALCHEMY_TRACK_MODIFICATIONS=False,
         JWT_SECRET_KEY=os.environ.get(
             "JWT_SECRET_KEY",
             "development-secret-key-change-this-before-production-123"
@@ -28,21 +23,13 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    db.init_app(app)
-
     jwt = JWTManager(app)
 
     app.register_blueprint(auth_bp)
 
     @jwt.token_in_blocklist_loader
     def check_if_token_revoked(jwt_header, jwt_payload):
-        jti = jwt_payload["jti"]
-
-        revoked = RevokedToken.query.filter_by(
-            jti=jti
-        ).first()
-
-        return revoked is not None
+        return is_token_revoked(jwt_payload["jti"])
 
     @jwt.unauthorized_loader
     def missing_token(message):
@@ -87,9 +74,6 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
-
     app.run(
         host="127.0.0.1",
         port=5000,

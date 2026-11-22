@@ -5,9 +5,12 @@ from flask_jwt_extended import (
     get_jwt,
 )
 
-from auth_service import authenticate_user
+from auth_service import (
+    authenticate_user,
+    revoke_token,
+)
+
 from access_control import current_user
-from user_model import db, RevokedToken
 
 
 auth_bp = Blueprint(
@@ -24,6 +27,15 @@ def error_response(code, message, status):
             "message": message
         }
     }), status
+
+
+def user_response(user):
+    return {
+        "id": user.id,
+        "display_name": user.display_name,
+        "role": user.role,
+        "country": user.country,
+    }
 
 
 @auth_bp.post("/login")
@@ -68,7 +80,7 @@ def login():
 
     return jsonify({
         "access_token": access_token,
-        "user": user.public_dict()
+        "user": user_response(user)
     }), 200
 
 
@@ -86,7 +98,7 @@ def me():
         )
 
     return jsonify({
-        "user": user.public_dict()
+        "user": user_response(user)
     }), 200
 
 
@@ -95,15 +107,8 @@ def me():
 def logout():
 
     token = get_jwt()
-    jti = token["jti"]
 
-    existing = RevokedToken.query.filter_by(jti=jti).first()
-
-    if existing is None:
-        revoked_token = RevokedToken(jti=jti)
-
-        db.session.add(revoked_token)
-        db.session.commit()
+    revoke_token(token["jti"])
 
     return jsonify({
         "success": True

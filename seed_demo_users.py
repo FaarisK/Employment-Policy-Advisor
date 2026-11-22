@@ -1,9 +1,4 @@
-from app import create_app
-from user_model import User
 from auth_service import create_user
-
-
-app = create_app()
 
 
 DEMO_USERS = [
@@ -38,29 +33,22 @@ DEMO_USERS = [
 ]
 
 
-with app.app_context():
-    from user_model import db
-
-    db.create_all()
-
+def seed_demo_users():
     for demo in DEMO_USERS:
-        existing = User.query.filter_by(
-            email=demo["email"]
-        ).first()
+        try:
+            create_user(
+                email=demo["email"],
+                display_name=demo["display_name"],
+                password=demo["password"],
+                role=demo["role"],
+                country=demo["country"],
+            )
 
-        if existing:
-            print(f"Already exists: {demo['email']}")
-            continue
+            print(f"Created: {demo['email']}")
 
-        create_user(
-            email=demo["email"],
-            display_name=demo["display_name"],
-            password=demo["password"],
-            role=demo["role"],
-            country=demo["country"],
-        )
-
-        print(f"Created: {demo['email']}")
+        except ValueError as error:
+            print(f"Skipped {demo['email']}: {error}")
 
 
-print("Demo users ready.")
+if __name__ == "__main__":
+    seed_demo_users()

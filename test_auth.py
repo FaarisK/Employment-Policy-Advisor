@@ -1,18 +1,74 @@
+from types import SimpleNamespace
+
 import pytest
 
-from app import create_app
-from user_model import db
-from auth_service import create_user
+import auth_service
+import auth_routes
+import access_control
+
+from auth_app import create_app
 from access_control import require_roles
 
 
+EMPLOYEE = SimpleNamespace(
+    id=1,
+    email="employee@example.test",
+    display_name="Demo Employee",
+    role="employee",
+    country="US",
+    is_active=True,
+)
+
+OPERATIONS = SimpleNamespace(
+    id=2,
+    email="operations@example.test",
+    display_name="Demo Operations",
+    role="people_operations",
+    country="US",
+    is_active=True,
+)
+
+
 @pytest.fixture
-def app():
+def app(monkeypatch):
     app = create_app({
         "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-        "JWT_SECRET_KEY": "test-secret-key-for-auth-testing-123456",
+        "JWT_SECRET_KEY": "test-secret-key-for-auth-testing-123456789",
     })
+
+    users_by_id = {
+        1: EMPLOYEE,
+        2: OPERATIONS,
+    }
+
+    def fake_load_user(user_id):
+        return users_by_id.get(user_id)
+
+    def fake_authenticate_user(email, password):
+        if password != "demo-password":
+            return None
+
+        if email == "employee@example.test":
+            return EMPLOYEE
+
+        if email == "operations@example.test":
+            return OPERATIONS
+
+        return None
+
+    monkeypatch.setattr(
+        access_control,
+        "load_user",
+        fake_load_user
+    )
+
+    monkeypatch.setattr(
+        auth_routes,
+        "authenticate_user",
+        fake_authenticate_user
+    )
+
+    auth_service._revoked_tokens.clear()
 
     @app.get("/api/test/operations")
     @require_roles("people_operations")
@@ -21,29 +77,7 @@ def app():
             "message": "Access granted"
         }, 200
 
-    with app.app_context():
-        db.create_all()
-
-        create_user(
-            email="employee@example.test",
-            display_name="Demo Employee",
-            password="demo-password",
-            role="employee",
-            country="US"
-        )
-
-        create_user(
-            email="operations@example.test",
-            display_name="Demo Operations",
-            password="demo-password",
-            role="people_operations",
-            country="US"
-        )
-
-        yield app
-
-        db.session.remove()
-        db.drop_all()
+    return app
 
 
 @pytest.fixture
@@ -56,7 +90,7 @@ def login(client, email, password):
         "/api/auth/login",
         json={
             "email": email,
-            "password": password
+            "password": password,
         }
     )
 
@@ -73,6 +107,7 @@ def test_successful_login(client):
     data = response.get_json()
 
     assert "access_token" in data
+    assert data["user"]["id"] == 1
     assert data["user"]["role"] == "employee"
     assert data["user"]["country"] == "US"
 
@@ -109,13 +144,13 @@ def test_me_without_token(client):
 
 
 def test_me_with_token(client):
-    login_response = login(
+    response = login(
         client,
         "employee@example.test",
         "demo-password"
     )
 
-    token = login_response.get_json()["access_token"]
+    token = response.get_json()["access_token"]
 
     response = client.get(
         "/api/auth/me",
@@ -128,18 +163,19 @@ def test_me_with_token(client):
 
     user = response.get_json()["user"]
 
+    assert user["id"] == 1
     assert user["display_name"] == "Demo Employee"
     assert user["role"] == "employee"
 
 
 def test_employee_denied_operations_route(client):
-    login_response = login(
+    response = login(
         client,
         "employee@example.test",
         "demo-password"
     )
 
-    token = login_response.get_json()["access_token"]
+    token = response.get_json()["access_token"]
 
     response = client.get(
         "/api/test/operations",
@@ -152,13 +188,13 @@ def test_employee_denied_operations_route(client):
 
 
 def test_operations_user_allowed(client):
-    login_response = login(
+    response = login(
         client,
         "operations@example.test",
         "demo-password"
     )
 
-    token = login_response.get_json()["access_token"]
+    token = response.get_json()["access_token"]
 
     response = client.get(
         "/api/test/operations",
@@ -171,13 +207,13 @@ def test_operations_user_allowed(client):
 
 
 def test_logout_revokes_token(client):
-    login_response = login(
+    response = login(
         client,
         "employee@example.test",
         "demo-password"
     )
 
-    token = login_response.get_json()["access_token"]
+    token = response.get_json()["access_token"]
 
     logout_response = client.post(
         "/api/auth/logout",
