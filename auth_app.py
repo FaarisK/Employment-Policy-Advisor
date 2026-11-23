@@ -1,0 +1,81 @@
+import os
+from datetime import timedelta
+
+from flask import Flask, jsonify
+from flask_jwt_extended import JWTManager
+
+from auth_routes import auth_bp
+from auth_service import is_token_revoked
+
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+
+    app.config.update(
+        JWT_SECRET_KEY=os.environ.get(
+            "JWT_SECRET_KEY",
+            "development-secret-key-change-this-before-production-123"
+        ),
+        JWT_ACCESS_TOKEN_EXPIRES=timedelta(hours=1),
+        JWT_TOKEN_LOCATION=["headers"],
+    )
+
+    if test_config:
+        app.config.update(test_config)
+
+    jwt = JWTManager(app)
+
+    app.register_blueprint(auth_bp)
+
+    @jwt.token_in_blocklist_loader
+    def check_if_token_revoked(jwt_header, jwt_payload):
+        return is_token_revoked(jwt_payload["jti"])
+
+    @jwt.unauthorized_loader
+    def missing_token(message):
+        return jsonify({
+            "error": {
+                "code": "authentication_required",
+                "message": "Authentication is required."
+            }
+        }), 401
+
+    @jwt.invalid_token_loader
+    def invalid_token(message):
+        return jsonify({
+            "error": {
+                "code": "invalid_token",
+                "message": "The access token is invalid."
+            }
+        }), 401
+
+    @jwt.expired_token_loader
+    def expired_token(jwt_header, jwt_payload):
+        return jsonify({
+            "error": {
+                "code": "expired_token",
+                "message": "The access token has expired."
+            }
+        }), 401
+
+    @jwt.revoked_token_loader
+    def revoked_token(jwt_header, jwt_payload):
+        return jsonify({
+            "error": {
+                "code": "revoked_token",
+                "message": "This access token is no longer valid."
+            }
+        }), 401
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=True
+    )

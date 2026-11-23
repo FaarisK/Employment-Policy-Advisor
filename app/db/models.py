@@ -57,6 +57,9 @@ class User(Timestamps, Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     display_name: Mapped[str] = mapped_column(String(200))
     email: Mapped[str] = mapped_column(String(320), unique=True)
+
+    password_hash: Mapped[Optional[str]] = mapped_column(String(255))
+
     role: Mapped[str] = mapped_column(String(40))
     country: Mapped[str] = mapped_column(ForeignKey("countries.code"))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
