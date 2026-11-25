@@ -26,6 +26,15 @@ def create_app(test_config=None):
     jwt = JWTManager(app)
 
     app.register_blueprint(auth_bp)
+    from access_control import current_user
+    from app.routes import create_policy_blueprint
+    from app.routes.search_routes import search_bp
+    from app.routes.upload_routes import upload_bp
+    app.register_blueprint(create_policy_blueprint(current_user))
+    app.register_blueprint(search_bp)
+    app.register_blueprint(upload_bp)
+    if app.config.get("MAX_CONTENT_LENGTH") is None:
+        app.config["MAX_CONTENT_LENGTH"] = 11 * 1024 * 1024
 
     @jwt.token_in_blocklist_loader
     def check_if_token_revoked(jwt_header, jwt_payload):
