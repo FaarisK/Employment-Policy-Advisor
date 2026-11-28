@@ -13,7 +13,7 @@ def complete(instruction, data):
     payload = {'model': model, 'messages': [{'role':'system','content':instruction},
         {'role':'user','content':json.dumps(data)}], 'response_format':{'type':'json_object'}}
     try:
-        req = Request('https://api.openai.com/v1/chat/completions', json.dumps(payload).encode(),
+        req = Request('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', json.dumps(payload).encode(),
                       {'Authorization':'Bearer '+key,'Content-Type':'application/json'})
         with urlopen(req, timeout=30) as response:
             return json.loads(json.load(response)['choices'][0]['message']['content'])
