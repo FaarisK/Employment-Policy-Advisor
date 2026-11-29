@@ -192,6 +192,32 @@ Also support `action: "request_clarification"` (status `awaiting_clarification`)
 
 ### F. Dana — Administration, audit, integration and deployment
 
+For the demo, People Operations and People Function Leaders may import and export
+policies, view audit records, and create or list backups. Only People Function
+Leaders may restore. All actions use the authenticated user and policy access is
+restricted to that user's country. Audit results are restricted to the current
+country of the recorded actor.
+
+Policy import and export use UTF-8 CSV with these headers in this exact order:
+
+```csv
+policy_id,title,country,category_id,content,summary,effective_at
+```
+
+`policy_id` is empty for a new policy and is a positive existing policy ID for
+an edit. `category_id` is an existing active category ID. `title`, `country`,
+`category_id`, and `content` are required. `summary` and `effective_at` may be
+empty. A supplied `effective_at` must be a timezone-aware ISO-8601 timestamp.
+The import accepts up to 1,000 rows and 10 MB. It validates the complete file
+before creating any records and commits the batch atomically. Each row creates a
+pending approval update, with its IDs returned in `update_ids`. The imported
+content is recorded as an internal CSV source. Export includes current approved
+policies and their content; it does not preserve all source metadata or history.
+
+**GET `/admin/audit`** returns up to 100 of the latest country-scoped audit
+records as `{ "items": [...] }`. Administrative attempts are recorded as
+success, denied, or failure when an authenticated persisted actor is available.
+
 **POST `/admin/import`** (authorized People Operations/admin; `multipart/form-data`, `file`) →
 `{ "transfer_id": 60, "status": "completed", "imported_count": 5, "rejected_count": 0 }`. Imported content must be validated first and **must not bypass review/approval** for new policy content. Define and publish sample CSV headers/JSON format with Zain and Maham.  
 **GET `/admin/export?country=US&format=csv`** (authorized) → downloadable CSV (or agreed JSON format) with `Content-Disposition`; only permitted data.  
