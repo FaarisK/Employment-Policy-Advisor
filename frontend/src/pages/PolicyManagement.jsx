@@ -96,7 +96,12 @@ export default function PolicyManagement({ user }) {
 
     try {
       if (editingId !== null) {
-        const data = await updatePolicy(editingId, form);
+        const data = await updatePolicy(editingId, {
+  title: form.title,
+  country: form.country,
+  category: form.category,
+  summary: form.summary,
+});
 
         setSuccess(
           data.approval_required
@@ -327,13 +332,28 @@ export default function PolicyManagement({ user }) {
             </select>
 
             <label htmlFor="policy-summary">Policy summary</label>
-            <textarea
-              id="policy-summary"
-              name="summary"
-              value={form.summary}
-              onChange={handleChange}
-              required
-            />
+<textarea
+  id="policy-summary"
+  name="summary"
+  value={form.summary}
+  onChange={handleChange}
+  required
+/>
+
+{editingId === null && (
+  <>
+    <label htmlFor="policy-content">Policy content</label>
+    <textarea
+      id="policy-content"
+      name="content"
+      value={form.content}
+      onChange={handleChange}
+      placeholder="Enter the full employment policy..."
+      rows={6}
+      required
+    />
+  </>
+)}
 
             <button
               className="primary-button"
