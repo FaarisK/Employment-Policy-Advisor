@@ -1,0 +1,109 @@
+
+.advisor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.advisor-grid h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.advisor-form-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.advisor-form-card textarea,
+.advisor-form-card select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5dce3;
+  border-radius: 6px;
+  background: white;
+  color: #172638;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.advisor-form-card textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.primary-button {
+  background: #006ca8;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.primary-button:hover {
+  background: #005783;
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.advisor-form-card button {
+  margin-right: 8px;
+  margin-bottom: 8px;
+}
+
+.advisor-answer {
+  min-height: 300px;
+}
+
+.advisor-notice {
+  background: #e5effa;
+  color: #245b8c;
+  padding: 16px;
+  border-left: 4px solid #006ca8;
+  border-radius: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.advisor-warning {
+  background: #fff4dd;
+  color: #92600a;
+  padding: 16px;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+
+.answer-text {
+  line-height: 1.7;
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.advisor-sources {
+  margin-top: 24px;
+}
+
+.advisor-sources h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.advisor-answer .source-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+@media (max-width: 1000px) {
+  .advisor-grid {
+    grid-template-columns: 1fr;
+  }
+}

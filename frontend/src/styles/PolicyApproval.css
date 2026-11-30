@@ -1,0 +1,76 @@
+
+.approval-card {
+  margin-top: 24px;
+}
+
+.approval-card h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.approval-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.approval-search input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #d5dce3;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.approval-details {
+  margin-top: 24px;
+}
+
+.approval-details h3,
+.approval-details p {
+  margin-bottom: 12px;
+}
+
+.approval-details pre {
+  background: #eef3f5;
+  padding: 20px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 20px;
+}
+
+.approval-details label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.approval-details textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #d5dce3;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  resize: vertical;
+}
+
+.approval-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.approve-button {
+  background: #27834e;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.approval-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
