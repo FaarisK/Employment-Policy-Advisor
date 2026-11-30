@@ -48,10 +48,13 @@ def create_app(test_config=None):
     from app.routes.search_routes import search_bp
     from app.routes.upload_routes import upload_bp
     from app.routes.admin_routes import admin_bp
+    from app.routes.escalation_routes import escalation_bp
+
     app.register_blueprint(create_policy_blueprint(current_user))
     app.register_blueprint(search_bp)
     app.register_blueprint(upload_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(escalation_bp)
     if app.config.get("MAX_CONTENT_LENGTH") is None:
         app.config["MAX_CONTENT_LENGTH"] = 11 * 1024 * 1024
 
