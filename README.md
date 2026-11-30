@@ -100,7 +100,7 @@ python -m unittest discover -s tests -v
 python -m pytest test_auth.py -v
 ```
 
-Without `TEST_DATABASE_URL`, 43 live PostgreSQL tests are skipped. To run them, create a **separate disposable database**, for example in the Docker container above:
+Without `TEST_DATABASE_URL`, live PostgreSQL tests are skipped. To run them, create a **separate disposable database**, for example in the Docker container above:
 
 ```bash
 docker exec policy-advisor-db createdb -U demo_user policy_advisor_test
@@ -109,6 +109,33 @@ python -m unittest discover -s tests -v
 ```
 
 The PostgreSQL tests create and drop their own uniquely named schemas in the test database. Do not point `TEST_DATABASE_URL` at production. The authentication tests use mocked user lookup, and the repository HTTP tests use a synthetic authentication callback. Live advisor and document extraction checks require Gemini configuration.
+
+### Administration
+
+The administration API supports CSV policy import and export, audit viewing, and PostgreSQL backup and restore. The exact CSV headers and role permissions are in [API_CONTRACTS.md](API_CONTRACTS.md). Imports produce pending approval updates. A People Function Leader must approve each update before its content becomes searchable.
+
+Backups require the `pg_dump`, `pg_restore`, and `psql` client utilities and a database user with the permissions needed to back up and restore the database. Use client tools compatible with the PostgreSQL server version. Backups are stored in `POLICY_BACKUP_DIR`, which defaults to `instance/private_backups`. They contain the entire database, including user records. Document bytes are stored separately in `POLICY_DOCUMENT_DIR` and require separate backup. Restore replaces database contents and runs as one transaction. Test backup and restore against a disposable database before using them in a shared environment.
+
+### Docker Compose backend demo
+
+The Compose setup runs PostgreSQL and Flask with persistent named volumes for database data, uploads, and backups. It applies migrations at backend startup. Set `SEED_DEMO_DATA=true` only for a synthetic demo database. On startup, synthetic policy data is seeded only when the relevant tables are empty, and demo login accounts are created if missing.
+
+```bash
+export POSTGRES_USER='demo_user'
+export POSTGRES_PASSWORD='demo_password'
+export POSTGRES_DB='policy_advisor'
+export DATABASE_URL='postgresql+psycopg://demo_user:demo_password@db:5432/policy_advisor'
+export JWT_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+export SEED_DEMO_DATA=true
+export POLICY_AI_API_KEY='YOUR_GEMINI_API_KEY'
+export POLICY_AI_MODEL='gemini-3.5-flash-lite'
+docker compose up --build -d
+docker compose ps
+```
+
+The Compose backend binds to `127.0.0.1:5000`. Stop any other server using that port first. Reuse the same PostgreSQL credentials when restarting an existing database volume. `docker compose down` stops the services and preserves the named volumes. Avoid `docker compose down -v` unless intentionally deleting the local database and stored files.
+
+The current repository does not include the React frontend, so the Compose setup currently covers the backend and database. Add the frontend service when Fadel's source is available. If the frontend runs on a different origin, set `CORS_ALLOWED_ORIGINS` to a comma-separated list of its exact origins, such as `http://localhost:5173`.
 
 ## Development Guidelines
 

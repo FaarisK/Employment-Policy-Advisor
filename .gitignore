@@ -6,6 +6,7 @@
 # User-specific files
 .venv/
 instance/private_documents/
+instance/private_backups/
 *.rsuser
 *.suo
 *.user
