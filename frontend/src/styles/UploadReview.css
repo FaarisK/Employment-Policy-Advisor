@@ -1,0 +1,91 @@
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.upload-form h2 {
+  font-size: 21px;
+  margin-bottom: 20px;
+}
+
+.upload-form label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.upload-form input,
+.upload-form select,
+.upload-form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5dce3;
+  border-radius: 6px;
+  background: white;
+  color: #172638;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.upload-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.upload-file-area {
+  border: 2px dashed #b8c9da;
+  background: #f5f8fc;
+  padding: 24px;
+  border-radius: 8px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.upload-file-area h3 {
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+
+.upload-file-area p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.upload-file-area input {
+  background: transparent;
+  border: none;
+  margin-bottom: 5px;
+}
+
+.extracted-field {
+  background: #f5f8fc;
+  border: 1px solid #dce3e8;
+  padding: 18px;
+  border-radius: 8px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.upload-form button {
+  margin-top: 12px;
+  margin-right: 8px;
+}
+
+.upload-form p {
+  margin-bottom: 10px;
+}
+
+.upload-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1000px) {
+  .upload-grid {
+    grid-template-columns: 1fr;
+  }
+}

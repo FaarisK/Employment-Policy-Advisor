@@ -1,0 +1,163 @@
+
+.page-description {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.search-banner {
+  background: linear-gradient(120deg, #122847, #006ca8);
+  color: white;
+  padding: 24px;
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+
+.search-banner h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.search-banner p {
+  color: #c5d9e8;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.search-form input,
+.search-form select {
+  background: white;
+  color: #172638;
+  padding: 12px;
+  border: 1px solid #dce3e8;
+  border-radius: 6px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.search-form input {
+  flex: 2;
+  min-width: 180px;
+}
+
+.search-form select {
+  flex: 1;
+  min-width: 130px;
+}
+
+.search-form button {
+  background: #087dbb;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.search-form button:disabled {
+  opacity: 0.6;
+}
+
+.results-heading {
+  margin-bottom: 16px;
+}
+
+.results-heading h2 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+
+.results-heading p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.policy-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  border-left: 4px solid #006ca8;
+  margin-bottom: 12px;
+}
+
+.policy-card h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.policy-card p {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.policy-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.policy-tags span {
+  background: #e5effa;
+  color: #245b8c;
+  padding: 4px 9px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.policy-tags .current-tag {
+  background: #e5f5eb;
+  color: #28764a;
+}
+
+.view-policy-button {
+  background: white;
+  color: #172638;
+  border: 1px solid #cbd5e1;
+  padding: 10px 15px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.view-policy-button:hover {
+  background: #eef3f5;
+}
+
+.search-error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.policy-details {
+  margin-top: 24px;
+}
+
+.policy-details h2,
+.policy-details h3,
+.policy-details p {
+  margin-bottom: 12px;
+}
+
+.policy-details > button {
+  float: right;
+}
+
+.source-card {
+  background: #eef3f5;
+  padding: 16px;
+  border-radius: 6px;
+  margin-top: 12px;
+}

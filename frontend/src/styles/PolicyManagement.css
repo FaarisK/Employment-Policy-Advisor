@@ -1,0 +1,144 @@
+
+.management-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.management-toolbar input {
+  flex: 1;
+  min-width: 180px;
+  padding: 12px;
+  border: 1px solid #d5dce3;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.management-table-wrapper {
+  overflow-x: auto;
+}
+
+.management-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.management-table th {
+  background: #eef3f5;
+  color: #475569;
+  padding: 14px;
+  white-space: nowrap;
+}
+
+.management-table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.management-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.policy-status {
+  display: inline-block;
+  background: #e2e8f0;
+  color: #475569;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.policy-status.approved {
+  background: #e5f5eb;
+  color: #28764a;
+}
+
+.policy-status.pending_approval,
+.policy-status.pending_review {
+  background: #fff4dd;
+  color: #92600a;
+}
+
+.policy-status.rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.archive-button {
+  background: white;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+
+.archive-button:hover {
+  background: #fee2e2;
+}
+
+.management-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.management-form {
+  margin-top: 24px;
+  max-width: 700px;
+}
+
+.management-form h2 {
+  margin-bottom: 12px;
+}
+
+.management-form label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.management-form input,
+.management-form select,
+.management-form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5dce3;
+  border-radius: 6px;
+  background: white;
+  color: #172638;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.management-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.management-form button {
+  margin-right: 10px;
+}
+
+.management-success {
+  background: #e5f5eb;
+  color: #28764a;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.management-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+}
