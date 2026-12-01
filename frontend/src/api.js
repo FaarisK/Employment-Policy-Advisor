@@ -183,10 +183,14 @@ export function getEscalation(id) {
   return apiRequest(`/escalations/${id}`);
 }
 
-export function respondToEscalation(id, response, action) {
+export function respondToEscalation(id, response, action, targetRole) {
   return apiRequest(`/escalations/${id}/respond`, {
     method: 'POST',
-    body: JSON.stringify({ response, action }),
+    body: JSON.stringify({
+      response,
+      action,
+      ...(action === 'forward' && targetRole ? { target_role: targetRole } : {}),
+    }),
   });
 }
 

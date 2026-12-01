@@ -15,6 +15,7 @@ export default function Escalations({ user }) {
   const [category, setCategory] = useState('leave');
   const [selected, setSelected] = useState(null);
   const [response, setResponse] = useState('');
+  const [targetRole, setTargetRole] = useState('people_function_leader');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -87,6 +88,11 @@ export default function Escalations({ user }) {
 
     try {
       const data = await getEscalation(id);
+      setTargetRole(
+        data.assigned_role === 'people_function_leader'
+          ? 'people_business_partner'
+          : 'people_function_leader'
+      );
       setSelected({ id, data });
     } catch (err) {
       showError(err);
@@ -109,7 +115,8 @@ export default function Escalations({ user }) {
       await respondToEscalation(
         selected.id,
         response,
-        action
+        action,
+        targetRole
       );
 
       setSuccess('Escalation updated successfully.');
@@ -286,6 +293,21 @@ export default function Escalations({ user }) {
               >
                 Request Clarification
               </button>
+
+              <label htmlFor="forward-target">Forward to</label>
+
+              <select
+                id="forward-target"
+                value={targetRole}
+                onChange={(e) => setTargetRole(e.target.value)}
+              >
+                {selected.data.assigned_role !== 'people_function_leader' && (
+                  <option value="people_function_leader">People Function Leader</option>
+                )}
+                {selected.data.assigned_role !== 'people_business_partner' && (
+                  <option value="people_business_partner">People Business Partner</option>
+                )}
+              </select>
 
               <button
                 className="view-policy-button"
